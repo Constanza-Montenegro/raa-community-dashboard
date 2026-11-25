@@ -3,20 +3,14 @@
 // Fetches live data from published Google Sheets CSVs
 // ============================================================
 
-const _isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
-const _SHEET_ID = '1K2oV35MOnzpybC4TUIczIM1dhIe1ZmbbUqCZkalDfGY';
-const _BASE = `https://docs.google.com/spreadsheets/d/${_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=`;
-
-// "&headers=1" tells gviz explicitly that row 1 is the header row — without it,
-// gviz sometimes mis-detects the header count and merges header labels with
-// the first data row's values (seen on 5. DEV_INITIATIVES).
+// Only the two public tabs are exposed, through Google Sheets "Publish to the web" (CSV).
+// The master spreadsheet itself is private, so the rest of its tabs (submissions,
+// contacts, curation) cannot be opened from these links.
+// Note: published CSVs can take a few minutes to reflect edits made in the sheet.
+const _PUB_BASE = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQlIibkF8f4RLbw9NORy-j35rxEiIAoavgTQmJj6NfrKMGPmYFBg9RwGmPsKR_-iSwp_z2wryC-7Yhm/pub?single=true&output=csv&gid=';
 const CSV_URLS = {
-  initiatives: _isLocal
-    ? _BASE + '5.%20DEV_INITIATIVES&headers=1'
-    : _BASE + '6.%20PUB_INITIATIVES&headers=1',
-  platforms: _isLocal
-    ? _BASE + '10.%20DEV_PLATFORMS&headers=1'
-    : _BASE + '11.%20PUB_PLATFORMS&headers=1'
+  initiatives: _PUB_BASE + '1114261612', // 6. PUB_INITIATIVES
+  platforms: _PUB_BASE + '1673234982'    // 11. PUB_PLATFORMS
 };
 
 // ---- CSV PARSER ----
