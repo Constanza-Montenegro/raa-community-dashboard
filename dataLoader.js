@@ -1,16 +1,13 @@
 // ============================================================
 // RAA COMMUNITY PLATFORM — DATA LOADER
-// Fetches live data from published Google Sheets CSVs
+// Loads initiative and platform data from the CSV files in data/
 // ============================================================
 
-// Only the two public tabs are exposed, through Google Sheets "Publish to the web" (CSV).
-// The master spreadsheet itself is private, so the rest of its tabs (submissions,
-// contacts, curation) cannot be opened from these links.
-// Note: published CSVs can take a few minutes to reflect edits made in the sheet.
-const _PUB_BASE = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQlIibkF8f4RLbw9NORy-j35rxEiIAoavgTQmJj6NfrKMGPmYFBg9RwGmPsKR_-iSwp_z2wryC-7Yhm/pub?single=true&output=csv&gid=';
+// To update content, edit data/initiatives.csv or data/platforms.csv and push.
+// Column headers must stay exactly as they are (see the data dictionary).
 const CSV_URLS = {
-  initiatives: _PUB_BASE + '1114261612', // 6. PUB_INITIATIVES
-  platforms: _PUB_BASE + '1673234982'    // 11. PUB_PLATFORMS
+  initiatives: 'data/initiatives.csv',
+  platforms: 'data/platforms.csv'
 };
 
 // ---- CSV PARSER ----
@@ -371,19 +368,6 @@ function determineScope(geographicScope) {
   return 'National';
 }
 
-function driveToImgUrl(driveLink) {
-  if (!driveLink) return '';
-  // If it's already a local path, use as-is
-  if (driveLink.startsWith('logos/')) return driveLink;
-  // Handle "open?id=XXX" format
-  const idMatch1 = driveLink.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (idMatch1) return 'https://drive.google.com/thumbnail?id=' + idMatch1[1] + '&sz=w200';
-  // Handle "/d/XXX/" format
-  const idMatch2 = driveLink.match(/\/d\/([a-zA-Z0-9_-]+)/);
-  if (idMatch2) return 'https://drive.google.com/thumbnail?id=' + idMatch2[1] + '&sz=w200';
-  return driveLink;
-}
-
 function parseNumber(val) {
   if (!val) return 0;
   // Spanish locale exports decimals with a comma (e.g. "15447,5") — treat it as the decimal point.
@@ -671,7 +655,6 @@ function transformInitiativeRow(row) {
     additionalIndicators: row['Additional indicators'] || '',
     toolsForLandData: row['Tools for land-related data'] || '',
     annualReport: row['Link to annual report'] || '',
-    visualRepresentation: driveToImgUrl((row['Visual Representation (link)'] || '').split(',')[0].trim()),
     status: row['Status'] || '',
     // Disclosure flags
     canDisclose31: (row['Public diclosure of 3.1 and 3.2?'] || '').trim().toLowerCase() === 'yes',
